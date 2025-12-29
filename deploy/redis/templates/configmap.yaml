@@ -1,0 +1,9 @@
+{{if .Values.config.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-{{ .Chart.Name }}
+data:
+  redis.conf: |-
+{{ .Values.redisConfRaw | nindent 4 }}
+{{ end }}

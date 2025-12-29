@@ -1,0 +1,19 @@
+# binaries / build artifacts
+service
+stream-analyzer
+bin/
+dist/
+build/
+target/
+*.exe
+*.dll
+*.so
+*.dylib
+*.a
+
+# misc
+.git/
+.idea/
+.vscode/
+*.log
+.DS_Store

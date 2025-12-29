@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: stream-analyzer-rules
+  namespace: monitoring
+  labels:
+    release: kps
+spec:
+  groups:
+    - name: stream-analyzer.rules
+      rules:
+        - alert: StreamAnalyzerAnomaliesHigh
+          expr: sum_over_time(analytics_anomaly{job=~".*stream-analyzer.*"}[1m]) > 5
+          for: 2m
+          labels:
+            severity: warning
+            service: stream-analyzer
+          annotations:
+            summary: "Stream Analyzer: high anomaly activity"
+            description: "Anomaly activity > 5/min for 2m (gauge-based proxy)."

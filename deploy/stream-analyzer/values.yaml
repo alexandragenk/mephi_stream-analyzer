@@ -1,0 +1,68 @@
+# количество реплик приложения
+replicas: 2
+
+# параметры Docker-образа
+image:
+  repository: akalashnikova7/stream-analyzer
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+# переменные окружения
+env:
+  HTTP_ADDR: ":8080"
+  REDIS_ADDR: "redis:6379"
+  BUF_SIZE: "10000"
+
+# настройки CPU и RAM
+resources:
+  limits:
+    cpu: 2
+    memory: 1Gi
+  requests:
+    memory: 256Mi
+    cpu: 100m
+
+# номер порта
+service:
+  port: 8080
+
+# параметры Ingress
+ingress:
+  enabled: true
+  host: stream-analyzer.local
+  className: nginx
+
+redis:
+  enabled: true
+  replicaCount: 1
+
+cache:
+  enabled: true
+  host: redis
+  port: 6379
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  cpu:
+    averageUtilization: 70
+
+probes:
+  enabled: true
+
+  readiness:
+    path: /health
+    port: http        # может быть имя порта или номер
+    initialDelaySeconds: 2
+    periodSeconds: 5
+    timeoutSeconds: 2
+    failureThreshold: 3
+
+  liveness:
+    path: /health
+    port: http
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 2
+    failureThreshold: 3

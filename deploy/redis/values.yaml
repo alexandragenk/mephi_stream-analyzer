@@ -1,0 +1,53 @@
+redisConfRaw: |
+  maxmemory 64mb
+  maxmemory-policy allkeys-lru
+  save ""
+  appendonly no
+
+service:
+  port: 6379
+  targetPort: redis
+  name: redis
+
+replicaCount: 1
+
+strategy:
+  type: Recreate
+
+image:
+  repository: redis
+  tag: "7.0.7"
+  pullPolicy: IfNotPresent
+
+probes:
+  livenessProbe:
+    tcpSocket:
+      port: redis
+    initialDelaySeconds: 5
+    timeoutSeconds: 5
+
+  readinessProbe:
+    exec:
+      command:
+        - redis-cli
+        - ping
+    initialDelaySeconds: 5
+    timeoutSeconds: 5
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 128Mi
+  requests:
+    cpu: 100m
+    memory: 32Mi
+
+persistence:
+  mountPath: /var/lib/redis
+  emptyDir:
+    enabled: true
+
+config:
+  enabled: true  
+  mountPath: /redis-master
+  fileName: redis.conf
